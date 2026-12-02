@@ -12,13 +12,16 @@ jobs:
       - uses: actions/checkout@v2
       - name: Install Conda
         run: |
-          source utils/install-conda.sh
+          bash utils/install-conda.sh
+          echo "$HOME/miniconda3/bin" >> "$GITHUB_PATH"
 
       - uses: actions/setup-node@v1
         with:
-          node-version: 12
+          node-version: 24
           registry-url: https://registry.npmjs.org/
-      - run: npm ci
+      - run: |
+          git config --global url.https://github.com/.insteadOf ssh://git@github.com/
+          npm ci
       - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

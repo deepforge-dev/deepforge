@@ -83,7 +83,7 @@ function initialize(middlewareOpts) {
                         cmdCount: req.body.cmdCount || 0
                     };
                     logger.debug('metadata is', info);
-                    return mongo.update(req.params, info, {upsert: true})
+                    return mongo.replaceOne(req.params, info, {upsert: true})
                         .then(() => res.send('Append successful'));
                 } else {
                     res.send('Append successful');

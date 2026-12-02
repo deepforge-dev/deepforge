@@ -20,16 +20,16 @@ class TokenStorage {
 
     async register(user=this.guestAccount, name, token) {
         const createdAt = new Date();
-        await this.collection.update({user, name}, {$set: {token, createdAt}}, {upsert: true});
+        await this.collection.updateOne({user, name}, {$set: {token, createdAt}}, {upsert: true});
     }
 
     async getUsernames(userId=this.guestAccount) {
-        const docs = await this.collection.find({user: userId}, {name: 1}).toArray();
+        const docs = await this.collection.find({user: userId}, {projection: {name: 1}}).toArray();
         return docs.map(doc => doc.name);
     }
 
     async getToken(userId=this.guestAccount, username) {
-        const doc = await this.collection.findOne({user: userId, name: username}, {token: 1});
+        const doc = await this.collection.findOne({user: userId, name: username}, {projection: {token: 1}});
         if (!doc) {
             throw new NotFoundError();
         }

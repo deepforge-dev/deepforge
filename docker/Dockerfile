@@ -1,5 +1,5 @@
 # This docker file is to create a docker Image of a deepforge server
-FROM node:12
+FROM node:24.23.0-bookworm
 
 EXPOSE 8888
 
@@ -11,30 +11,23 @@ LABEL maintainer2.name="Umesh Timalsina"\
 
 SHELL ["/bin/bash", "-c"]
 
-ENV MINICONDA Miniconda3-latest-Linux-x86_64.sh
+COPY utils/install-conda.sh /tmp/install-conda.sh
+RUN bash /tmp/install-conda.sh
 
-ADD . /deepforge
-
-WORKDIR /tmp
-
-RUN curl -O  https://repo.anaconda.com/miniconda/$MINICONDA && bash $MINICONDA -b && rm -f $MINICONDA
-
-ENV PATH /root/miniconda3/bin:$PATH
-ENV NODE_ENV production
+ENV PATH=/root/miniconda3/bin:$PATH
+ENV NODE_ENV=production
 
 WORKDIR /deepforge
-
-RUN conda update conda -yq
+COPY . /deepforge
 
 RUN echo '{"allow_root": true}' > /root/.bowerrc && mkdir -p /root/.config/configstore/ && \
     echo '{}' > /root/.config/configstore/bower-github.json
 
-RUN npm install -g npm
-
-RUN npm config set unsafe-perm true && npm install && ln -s /deepforge/bin/deepforge /usr/local/bin
+RUN git config --global url.https://github.com/.insteadOf ssh://git@github.com/ && \
+    npm ci --omit=dev && ln -s /deepforge/bin/deepforge /usr/local/bin
 
 #Set up the data storage
 RUN deepforge config blob.dir /data/blob && \
     deepforge config mongo.dir /data/db
 
-ENTRYPOINT deepforge start --server
+ENTRYPOINT ["deepforge", "start", "--server"]

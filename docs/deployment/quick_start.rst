@@ -8,6 +8,13 @@ Next, download the docker-compose file for DeepForge:
 
     wget https://raw.githubusercontent.com/deepforge-dev/deepforge/master/docker/docker-compose.yml
 
+For new deployments, set ``DEEPFORGE_MONGO_IMAGE=mongo:9.0.8`` to use the
+tested MongoDB version. On existing deployments, set ``DEEPFORGE_MONGO_IMAGE``
+to the current database image before changing the Compose stack. Back up the
+database and follow the
+`MongoDB major-version upgrade procedures <https://www.mongodb.com/docs/manual/release-notes/9.0-upgrade-from-8.0-standalone/>`_
+before starting MongoDB 9.0 against an existing data directory.
+
 Next, you must decide if you would like authentication to be enabled. For production deployments, this is certainly recommended. However, if you just want to spin up DeepForge to "kick the tires", this is certainly not necessary.
 
 Without User Accounts
