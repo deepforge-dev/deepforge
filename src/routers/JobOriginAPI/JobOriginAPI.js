@@ -42,15 +42,9 @@ function initialize(middlewareOpts) {
     // Connect to mongo...
 
     router.get('/', function (req, res) {
-        mongo.find().toArray((err, all) => {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            res.json(all.map(entry => {
-                delete entry._id;
-                return entry;
-            }));
-        });
+        return mongo.find().toArray()
+            .then(all => res.json(all.map(({_id, ...entry}) => entry)))
+            .catch(err => res.status(500).send(err));
     });
 
     router.get('/:jobHash', function (req, res/*, next*/) {

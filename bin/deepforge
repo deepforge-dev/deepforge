@@ -423,7 +423,7 @@ async function createEnvFromDirs(name, dirs, type, force=false) {
     const envFiles = getCondaEnvFiles(dirs, type);
 
     const baseEnvFile = `environment.${type}.yml`;
-    const flags = `--name ${name} --file ${baseEnvFile}${force ? ' --force' : ''}`;
+    const flags = `--name ${name} --file ${baseEnvFile}${force ? ' --yes' : ''}`;
     await Conda.spawn(`env create ${flags}`);
     for (let i = 0; i < envFiles.length; i++) {
         const envFile = envFiles[i];

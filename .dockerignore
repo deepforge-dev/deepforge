@@ -1,2 +1,5 @@
 /node_modules
 /.deployment
+/.git
+/.env
+/token_keys

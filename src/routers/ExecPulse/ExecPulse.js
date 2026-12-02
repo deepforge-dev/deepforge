@@ -40,15 +40,9 @@ function initialize(middlewareOpts) {
     });
 
     router.get('/', function (req, res) {
-        mongo.find().toArray((err, all) => {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            res.json(all.map(entry => {
-                delete entry._id;
-                return entry;
-            }));
-        });
+        return mongo.find().toArray()
+            .then(all => res.json(all.map(({_id, ...entry}) => entry)))
+            .catch(err => res.status(500).send(err));
     });
 
     router.get('/:hash', function (req, res) {
@@ -86,7 +80,7 @@ function initialize(middlewareOpts) {
         }
 
         // Delete the given job from the database
-        mongo.update({hash: job.hash}, job, {upsert: true})
+        mongo.replaceOne({hash: job.hash}, job, {upsert: true})
             .then(() => res.sendStatus(201));
     });
 

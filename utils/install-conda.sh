@@ -1,20 +1,27 @@
 #!/bin/bash
-MINICONDA=Miniconda3-latest-Linux-x86_64.sh
-if [[ "$TRAVIS_OS_NAME" == "osx" ]];   then MINICONDA=Miniconda3-latest-MacOSX-x86_64.sh; fi
-if [[ "$TRAVIS_OS_NAME" == "linux" ]]; then MINICONDA=Miniconda3-latest-Linux-x86_64.sh;  fi
 
-MINICONDA_MD5=$(curl -s https://repo.anaconda.com/miniconda/ | grep -A3 $MINICONDA | sed -n '4p' | sed -n 's/ *<td>\(.*\)<\/td> */\1/p')
-curl -O https://repo.anaconda.com/miniconda/$MINICONDA
-MD5SUM=$(md5sum $MINICONDA | cut -d ' ' -f 1)
-if [[ $MINICONDA_MD5 !=  $MD5SUM ]]; then
-    echo "Miniconda MD5 mismatch"
-    echo $MINICONDA_MD5
-    echo $MD5SUM
-    exit 1
-fi
-bash $MINICONDA -b
-rm -f $MINICONDA
+install_miniforge() (
+    version=26.9.4-2
+    system=$(uname -s)
+    if [[ "$system" == Darwin ]]; then
+        system=MacOSX
+    fi
+    installer="Miniforge3-$version-$system-$(uname -m).sh"
+    download_dir=$(mktemp -d) || exit 1
+    trap 'rm -rf "$download_dir"' EXIT
+    cd "$download_dir" || exit 1
 
-export PATH=$HOME/miniconda3/bin:$PATH
+    url="https://github.com/conda-forge/miniforge/releases/download/$version/$installer"
+    if command -v sha256sum >/dev/null; then
+        checksum=(sha256sum)
+    else
+        checksum=(shasum -a 256)
+    fi
+    curl -fsSLO "$url" &&
+        curl -fsSLO "$url.sha256" &&
+        "${checksum[@]}" -c "$installer.sha256" &&
+        bash "$installer" -b -p "$1"
+)
 
-conda update -yq conda
+install_miniforge "$HOME/miniconda3" || return 1 2>/dev/null || exit 1
+export PATH="$HOME/miniconda3/bin:$PATH"

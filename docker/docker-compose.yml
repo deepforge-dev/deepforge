@@ -2,7 +2,7 @@
 version: "3"
 services:
   mongo:
-    image: mongo
+    image: ${DEEPFORGE_MONGO_IMAGE:-mongo}
     volumes:
       - "$HOME/.deepforge/data:/data/db"
   server:
